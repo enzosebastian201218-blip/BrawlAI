@@ -30,6 +30,83 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
+      - name: Fix Java and Kotlin targets
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("BrawlAI/app/build.gradle.kts")
+          s = p.read_text()
+
+          needle = '    buildFeatures { compose = true }'
+          replacement = '''    compileOptions {
+              sourceCompatibility = JavaVersion.VERSION_17
+              targetCompatibility = JavaVersion.VERSION_17
+          }
+          kotlinOptions {
+              jvmTarget = "17"
+          }
+          buildFeatures { compose = true }'''
+
+          if needle not in s:
+              raise SystemExit("Gradle configuration not found")
+
+          p.write_text(s.replace(needle, replacement, 1))
+          PY
+
+      - name: Build APK
+        working-directory: BrawlAI
+        run: gradle assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BRAWL-AI-APK
+          path: BrawlAI/app/build/outputs/apk/debug/app-debug.apk
+
+
+      - name: Fix Java and Kotlin targets
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("BrawlAI/app/build.gradle.kts")
+          s = p.read_text()
+
+          needle = '    buildFeatures { compose = true }'
+          replacement = '''    compileOptions {
+              sourceCompatibility = JavaVersion.VERSION_17
+              targetCompatibility = JavaVersion.VERSION_17
+          }
+          kotlinOptions {
+              jvmTarget = "17"
+          }
+          buildFeatures { compose = true }'''
+
+          if needle not in s:
+              raise SystemExit("Gradle configuration not found")
+
+          p.write_text(s.replace(needle, replacement, 1))
+          PY
+
+      - name: Build APK
+        working-directory: BrawlAI
+        run: gradle assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BRAWL-AI-APK
+          path: BrawlAI/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Extract project
+        run: unzip BrawlAI-starter.zip -d .
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
       - name: Build APK
         working-directory: BrawlAI
         run: gradle assembleDebug --no-daemon
